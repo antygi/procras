@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ProCras" />
+  <meta name="theme-color" content="#F2F2F7" id="theme-color-meta" />
+  <title>ProCras</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Hlavička -->
+    <header class="header">
+      <div class="header-top">
+        <h1 class="app-title">ProCras</h1>
+        <div class="header-actions">
+          <button type="button" class="pill-btn" id="open-shortcuts-btn" title="iOS Zkratky">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>Zkratky</span>
+          </button>
+          <button type="button" class="icon-circle-btn" id="theme-toggle-btn" title="Přepnout vzhled" aria-label="Přepnout vzhled">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <div class="streak-pill" title="Aktuální streak splněných dnů">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2c.2 2.9-1.2 4.8-2.9 6.5C8.9 10.2 7.5 11.8 7.5 14.2a4.5 4.5 0 0 0 9 0c0-1.9-1.1-3.6-2.3-4.9-.3 1.4-1.2 2.2-2.2 2.2-.9 0-1.6-.7-1.6-1.6 0-1.6 1.5-3.4 3.1-7.9z"/></svg>
+            <span id="streak-count">0</span>
+          </div>
+        </div>
+      </div>
+      <p class="header-sub" id="header-subtitle"></p>
+    </header>
+
+    <!-- Horní karta s týdenním přehledem a rozklikávacím kalendářem -->
+    <section class="card card-padded">
+      <div class="cal-header">
+        <span class="cal-month-label" id="cal-month-title"></span>
+        <button type="button" class="cal-toggle-btn" id="cal-toggle-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Kalendář</span>
+          <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+
+      <div class="week-strip" id="week-strip"></div>
+
+      <div class="month-drawer hidden" id="month-drawer">
+        <div class="month-nav">
+          <button type="button" class="month-nav-btn" id="prev-month-btn" aria-label="Předchozí měsíc">‹</button>
+          <strong id="drawer-month-label" class="drawer-month-title"></strong>
+          <button type="button" class="month-nav-btn" id="next-month-btn" aria-label="Další měsíc">›</button>
+        </div>
+        <div class="month-grid-head">
+          <span>Po</span><span>Út</span><span>St</span><span>Čt</span><span>Pá</span><span>So</span><span>Ne</span>
+        </div>
+        <div class="month-grid" id="month-grid"></div>
+      </div>
+    </section>
+
+    <!-- Přepínač pohledů -->
+    <nav class="segmented" role="tablist">
+      <button type="button" class="seg-btn active" data-tab="today">
+        <span>Dnes</span>
+        <span class="seg-badge" id="badge-today">0</span>
+      </button>
+      <button type="button" class="seg-btn" data-tab="plan">
+        <span>Plán</span>
+        <span class="seg-badge" id="badge-plan">0</span>
+      </button>
+      <button type="button" class="seg-btn" data-tab="goals">
+        <span>Cíle</span>
+        <span class="seg-badge" id="badge-goals">0</span>
+      </button>
+    </nav>
+
+    <!-- ZÁLOŽKA: DNES -->
+    <main id="view-today">
+      <div class="section-head">
+        <h2 class="section-title" id="today-heading"></h2>
+        <p class="section-sub" id="today-progress-sub"></p>
+        <div class="quick-days" id="today-quick-days"></div>
+      </div>
+
+      <div class="card">
+        <div class="done-banner hidden" id="day-completed-banner">
+          <span>Všechny úkoly dne splněny</span>
+          <span id="banner-streak-text"></span>
+        </div>
+        <ul class="task-list" id="today-task-list"></ul>
+      </div>
+    </main>
+
+    <!-- ZÁLOŽKA: PLÁN -->
+    <main id="view-plan" class="hidden">
+      <div class="section-head">
+        <h2 class="section-title" id="plan-heading"></h2>
+        <p class="section-sub">Naplánuj úkoly dopředu — číslo v názvu se samo přiřadí k cíli</p>
+        <div class="quick-days" id="plan-quick-days"></div>
+      </div>
+
+      <div class="card add-box">
+        <form id="add-task-form" autocomplete="off">
+          <div class="add-row">
+            <input type="text" class="text-input" id="new-task-input" placeholder="Např. Ranní běh 6,5 km..." />
+            <button type="submit" class="primary-btn">Přidat</button>
+          </div>
+          <div class="goal-picker" id="plan-goal-picker"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <ul class="task-list" id="plan-task-list"></ul>
+      </div>
+    </main>
+
+    <!-- ZÁLOŽKA: CÍLE -->
+    <main id="view-goals" class="hidden">
+      <div class="section-head section-head-row">
+        <div>
+          <h2 class="section-title">Dlouhodobé cíle</h2>
+          <p class="section-sub">Propoj úkoly v plánu a sleduj průběžná procenta</p>
+        </div>
+        <button type="button" class="primary-btn" id="new-goal-btn">+ Nový cíl</button>
+      </div>
+
+      <div class="card" id="goals-list"></div>
+    </main>
+
+    <!-- Nenápadné ovládací odkazy dole -->
+    <footer class="footer-links">
+      <button type="button" class="link-btn" id="sim-next-day-btn">Simulovat další den</button>
+      <button type="button" class="link-btn" id="install-pwa-btn">Instalovat PWA</button>
+      <button type="button" class="link-btn" id="reset-data-btn">Resetovat data</button>
+    </footer>
+  </div>
+
+  <!-- Skrytý input pro nahrávání fotek -->
+  <input type="file" id="photo-file-input" accept="image/*" class="hidden" />
+
+  <!-- Lightbox pro prohlížení fotky -->
+  <div class="lightbox" id="photo-lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-top">
+      <span id="lightbox-caption" class="lightbox-title">Fotka k úkolu</span>
+      <button type="button" class="lightbox-close" id="lightbox-close-top">✕ Zavřít</button>
+    </div>
+    <img src="" alt="Příloha úkolu" class="lightbox-img" id="lightbox-img" />
+    <div class="lightbox-bar">
+      <button type="button" class="lb-btn" id="lightbox-replace-btn">Nahradit fotku</button>
+      <button type="button" class="lb-btn danger" id="lightbox-delete-btn">Smazat fotku</button>
+      <button type="button" class="lb-btn" id="lightbox-close-bottom">Zavřít</button>
+    </div>
+  </div>
+
+  <!-- Modál: Nový / upravit cíl -->
+  <div class="modal-backdrop" id="goal-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title" id="goal-modal-title">Nový dlouhodobý cíl</h3>
+        <button type="button" class="icon-circle-btn" id="close-goal-modal">✕</button>
+      </div>
+      <form id="goal-form">
+        <input type="hidden" id="goal-id" />
+        <div class="field-group">
+          <label class="field-label">Název cíle</label>
+          <input type="text" class="text-input full-width" id="goal-name-input" placeholder="Např. Uběhnout 100 km" required />
+        </div>
+        <div class="grid-2">
+          <div class="field-group">
+            <label class="field-label">Cílová hodnota</label>
+            <input type="number" step="any" min="0.1" class="text-input full-width" id="goal-target-input" placeholder="100" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Aktuální stav</label>
+            <input type="number" step="any" min="0" class="text-input full-width" id="goal-current-input" placeholder="0" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field-group">
+            <label class="field-label">Jednotka (např. km, stran, hod)</label>
+            <input type="text" class="text-input full-width" id="goal-unit-input" placeholder="km" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Výchozí krok úkolu</label>
+            <input type="number" step="any" min="0" class="text-input full-width" id="goal-step-input" placeholder="5" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Rychlé předvolby jednotek</label>
+          <div class="presets-row" id="unit-presets"></div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Rychlá tlačítka na kartě (čárkou, např. 5, 10)</label>
+          <input type="text" class="text-input full-width" id="goal-quick-input" placeholder="5, 10" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Barva cíle</label>
+          <div class="color-swatches" id="goal-color-swatches"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="pill-btn danger-text" id="delete-goal-btn">Smazat cíl</button>
+          <button type="button" class="pill-btn" id="cancel-goal-modal">Zrušit</button>
+          <button type="submit" class="primary-btn">Uložit cíl</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modál: iOS Zkratky -->
+  <div class="modal-backdrop" id="shortcuts-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">Spouštěč iOS Zkratek</h3>
+        <button type="button" class="icon-circle-btn" id="close-shortcuts-modal">✕</button>
+      </div>
+      <p class="modal-desc">
+        Spusť svou vlastní Zkratku v iPhonu (např. zapnutí režimu Soustředění nebo zamknutí sociálních sítí).
+      </p>
+      <div class="field-group">
+        <label class="field-label">Přesný název Zkratky v iOS</label>
+        <div class="add-row">
+          <input type="text" class="text-input" id="shortcut-name-input" placeholder="Např. Režim Soustředění" />
+          <button type="button" class="primary-btn" id="add-shortcut-btn">Přidat</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="shortcut-pass-tasks" />
+          <span>Předat nesplněné dnešní úkoly jako textový vstup</span>
+        </label>
+      </div>
+      <div class="shortcuts-list" id="shortcuts-list"></div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "ProCras",
+  "short_name": "ProCras",
+  "description": "Jednoduchý todolist se streakem, dlouhodobými cíli a večerním plánováním.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F2F7",
+  "theme_color": "#007AFF",
+  "lang": "cs",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
